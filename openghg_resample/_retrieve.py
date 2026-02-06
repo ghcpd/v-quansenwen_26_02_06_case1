@@ -65,4 +65,26 @@ def populate_station_metadata(
     metadata["station_longitude"] = str(loc_data["lon"])
     metadata["station_altitude"] = format_inlet(loc_data["alt"], key_name="station_altitude")
 
+    # Determine station_long_name: prefer site_info lookup, fall back to station label
+    station_label = loc_data.get("label")
+    station_long_name = None
+
+    if site_info is not None:
+        try:
+            site_upper = site.upper()
+            site_entry = site_info.get(site_upper, {})
+            # Expecting the ICOS network key
+            icos_entry = site_entry.get("ICOS") if isinstance(site_entry, dict) else None
+            if isinstance(icos_entry, dict) and "long_name" in icos_entry:
+                station_long_name = icos_entry["long_name"]
+        except Exception:
+            station_long_name = None
+
+    if station_long_name is None:
+        # Fall back to the station label from the location data
+        station_long_name = station_label
+
+    if station_long_name is not None:
+        metadata["station_long_name"] = station_long_name
+
     return metadata
