@@ -86,9 +86,15 @@ def resample_obs_surface(
         ].median()
 
         # Create attributes for variability variable
-        ds_resampled[f"{species}_variability"].attrs["long_name"] = f"{data.attrs['long_name']}_variability"
+        # Use the species variable's attributes (variable-level) when present.
+        # Do not assume dataset-level attributes exist.
+        sp_long = data[species].attrs.get("long_name") if species in data else None
+        if sp_long is not None:
+            ds_resampled[f"{species}_variability"].attrs["long_name"] = f"{sp_long}_variability"
 
-        ds_resampled[f"{species}_variability"].attrs["units"] = data[species].attrs["units"]
+        sp_units = data[species].attrs.get("units") if species in data else None
+        if sp_units is not None:
+            ds_resampled[f"{species}_variability"].attrs["units"] = sp_units
 
         # Resampling may introduce NaNs, so remove, if not keep_missing
         if keep_missing is False:
