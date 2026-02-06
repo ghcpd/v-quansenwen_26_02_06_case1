@@ -1,0 +1,115 @@
+Session: Fixing OpenGHG Resample Library Test Failures
+User: Task: Fix the OpenGHG Resample Library
+
+ Background
+
+`openghg_resample` is a small Python library for processing atmospheric
+
+greenhouse gas observation data. It resamples surface observation datasets to
+
+coarser time resolutions and populates station metadata. The codebase is
+
+organized into four modules:
+
+| Module | Primary function | Purpose |
+
+|--------|-----------------|---------|
+
+| `_access.py` | `resample_obs_surface()` | Resample xarray Datasets to coarser time periods, computing averages, variability, and repeatability |
+
+| `_retrieve.py` | `populate_station_metadata()` | Populate geographic and identification metadata for observation stations |
+
+| `_attributes.py` | `get_attributes()` | Assign CF-1.8 compliant attributes (long_name, units, etc.) to xarray Datasets |
+
+| `_util.py` | `load_json()`, `get_site_info()`, `format_inlet()` | Shared utilities for JSON loading, site info lookup, and inlet string normalization |
+
+ Your Task
+
+The test suite contains 53 tests. Currently, only 38 pass — 15 tests do not
+
+produce the expected results. Your goal is to identify the root causes in the
+
+**source code** (under `openghg_resample/`) and apply corrections so that all
+
+53 tests pass.
+
+- You should only modify files under `openghg_resample/`. Do not modify the tests.
+
+- Run `pytest` to verify your changes. The task is complete when all 53 tests pass.
+
+ Test Output
+
+Below is the current output from running `pytest --tb=short`:
+
+============================= test session starts =============================
+
+collected 53 items
+
+tests/test_access.py FFFFFFFFFF.                                         [ 20%]
+
+tests/test_attributes.py .........................                       [ 67%]
+
+tests/test_retrieve.py .FFFFF...........                                 [100%]
+
+=============================== NOT PASSING ===================================
+
+ Setup
+
+python -m pip install -e ".[test]"
+
+python -m pytest
+
+ Quality Notes
+
+A good solution will:
+
+- Correctly identify **all** root causes (there may be more than one, possibly
+
+  across different files)
+
+- Apply targeted, minimal corrections that address the underlying issues rather
+
+  than working around symptoms
+
+- Ensure the fix is consistent with how the rest of the codebase works (e.g.,
+
+  study how other modules set and read attributes)
+
+- Handle edge cases gracefully (e.g., when optional attributes are not present)
+
+- Result in all 53 tests passing with no modifications to the test files
+
+User: @agent Try Again
+GitHub Copilot: Using "Run in Terminal"
+Read [](openghg_resample/_access.py#80-80), lines 80 to 100
+Read [](openghg_resample/_access.py)
+Read [](tests/test_access.py#1-1), lines 1 to 100
+Read [](tests/test_access.py#100-100), lines 100 to 163
+Read [](openghg_resample/_retrieve.py#1-1), lines 1 to 50
+Read [](openghg_resample/_retrieve.py#50-50), lines 50 to 69
+Read [](tests/test_retrieve.py#1-1), lines 1 to 100
+Read [](tests/test_retrieve.py#100-100), lines 100 to 186
+Using "Replace String in File"
+```
+Using "Replace String in File"
+```
+Using "Run in Terminal"
+Perfect! All 53 tests now pass. The fixes addressed the root causes:
+
+1. **In
+**: The variability variable's
+and
+attributes were incorrectly sourced from the dataset-level attributes (
+), but they should come from the species variable attributes (
+). Additionally, these attributes should only be set if they exist on the species variable, to handle cases where attributes are absent.
+
+2. **In
+**: The
+function was missing the logic to set `station_long_name`. It now checks the provided
+dictionary for the site's long name (under
+) and falls back to the station's location label if not found or if no
+is provided.
+
+These targeted changes ensure the library handles edge cases gracefully and aligns with the expected behavior described in the docstrings and tests.
+
+---
