@@ -65,4 +65,15 @@ def populate_station_metadata(
     metadata["station_longitude"] = str(loc_data["lon"])
     metadata["station_altitude"] = format_inlet(loc_data["alt"], key_name="station_altitude")
 
+    # Populate station_long_name from site_info or fall back to label
+    if site_info is not None and site.upper() in site_info:
+        try:
+            metadata["station_long_name"] = site_info[site.upper()]["ICOS"]["long_name"]
+        except (KeyError, TypeError):
+            # Fall back to label if the expected path doesn't exist
+            metadata["station_long_name"] = loc_data["label"]
+    else:
+        # Fall back to label if no site_info is provided or site not found
+        metadata["station_long_name"] = loc_data["label"]
+
     return metadata

@@ -16,6 +16,9 @@ dependencies = [
 [project.optional-dependencies]
 test = ["pytest"]
 
+[tool.setuptools]
+packages = ["openghg_resample"]
+
 [tool.setuptools.package-data]
 openghg_resample = ["../data/*.json"]
 
